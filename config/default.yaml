@@ -1,0 +1,200 @@
+# InkWire default configuration.
+# Override paths with --config. Secrets stay in environment variables / .env.
+
+app:
+  name: InkWire
+  user_handle: leow8oq
+  timezone: Asia/Singapore
+  # Used in the HTTP User-Agent. Prefer INKWIRE_CONTACT_EMAIL in .env.
+  contact_email: you@example.com
+  data_dir: data
+  db_path: data/inkwire.db
+  drafts_dir: output/drafts
+
+http:
+  timeout_seconds: 25
+  # Stay well under SEC's 10 requests/second fair-access cap.
+  default_min_interval_seconds: 0.5
+  sec_min_interval_seconds: 0.5
+  respect_robots_txt: true
+  user_agent_product: "InkWire/0.1 (personal local news digest; drafts only)"
+
+fetch:
+  # After ranking, fetch article pages for the selected items so drafts
+  # are grounded in more than a one-line RSS blurb.
+  enrich_selected_articles: true
+  max_article_chars: 8000
+  max_items_per_source: 20
+
+edgar:
+  # SEC robots.txt disallows /cgi-bin, where the classic 8-K Atom feed lives.
+  # InkWire therefore uses the official data.sec.gov submissions API by default.
+  # The Atom parser is still implemented and covered by fixture tests.
+  mode: submissions  # submissions | atom
+  atom_url: "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&output=atom"
+  tickers_url: "https://www.sec.gov/files/company_tickers.json"
+  submissions_url: "https://data.sec.gov/submissions/CIK{cik}.json"
+  forms: ["8-K", "8-K/A"]
+  lookback_days: 14
+  watchlist:
+    tickers: [AAPL, MSFT, GOOGL, NVDA, AMZN, META, TSLA]
+    ciks: []
+
+hackernews:
+  topstories_url: "https://hacker-news.firebaseio.com/v0/topstories.json"
+  item_url: "https://hacker-news.firebaseio.com/v0/item/{id}.json"
+  max_stories: 60
+  min_score: 40
+  keywords:
+    - LLM
+    - GPT
+    - OpenAI
+    - Anthropic
+    - Claude
+    - Gemini
+    - DeepMind
+    - Mistral
+    - Hugging Face
+    - DeepSeek
+    - NVIDIA
+    - machine learning
+    - neural
+    - transformer
+    - SEC
+    - earnings
+    - IPO
+    - stock
+    - crypto
+    - bitcoin
+    - ethereum
+    - Federal Reserve
+    - inflation
+    - semiconductor
+    - chip
+
+ranking:
+  pick_min: 5
+  pick_max: 10
+  weights:
+    source: 0.45
+    recency: 0.25
+    keyword: 0.20
+    hn_points: 0.10
+  recency_half_life_hours: 120
+  keywords:
+    - AI
+    - model
+    - OpenAI
+    - Anthropic
+    - Claude
+    - Gemini
+    - GPT
+    - LLM
+    - agent
+    - safety
+    - earnings
+    - 8-K
+    - SEC
+    - revenue
+    - guidance
+    - chip
+    - GPU
+    - semiconductor
+
+dedup:
+  title_similarity_threshold: 0.88
+  embedding_similarity_threshold: 0.92
+
+drafting:
+  max_english_chars: 280
+  max_quote_words: 25
+  finance_disclaimer_en: "Not investment advice."
+  finance_disclaimer_zh: "本文不构成投资建议。"
+
+guardrails:
+  advice_phrases:
+    - buy
+    - sell
+    - buying
+    - selling
+    - "price target"
+    - "target price"
+    - overweight
+    - underweight
+    - "strong buy"
+    - "should buy"
+    - "should sell"
+    - 建议买入
+    - 建议卖出
+    - 目标价
+    - 买入
+    - 卖出
+    - 加仓
+    - 减仓
+    - 看多
+    - 看空
+
+# Verified on 2026-12-29. Anthropic has no public RSS; xAI news returned 403;
+# Meta AI blog RSS redirected to HTML. Add new RSS sources here.
+sources:
+  - id: openai
+    type: rss
+    name: OpenAI News
+    url: https://openai.com/news/rss.xml
+    weight: 1.40
+    topics: [ai]
+    enabled: true
+
+  - id: google_ai
+    type: rss
+    name: Google AI Blog
+    url: https://blog.google/technology/ai/rss/
+    weight: 1.30
+    topics: [ai]
+    enabled: true
+
+  - id: deepmind
+    type: rss
+    name: Google DeepMind
+    url: https://deepmind.google/blog/rss.xml
+    weight: 1.30
+    topics: [ai]
+    enabled: true
+
+  - id: huggingface
+    type: rss
+    name: Hugging Face Blog
+    url: https://huggingface.co/blog/feed.xml
+    weight: 1.05
+    topics: [ai]
+    enabled: true
+
+  - id: mistral
+    type: rss
+    name: Mistral News
+    url: https://mistral.ai/news/rss
+    weight: 1.05
+    topics: [ai]
+    enabled: true
+
+  - id: nvidia_genai
+    type: rss
+    name: NVIDIA Generative AI
+    url: https://blogs.nvidia.com/blog/category/generative-ai/feed/
+    weight: 1.05
+    topics: [ai]
+    enabled: true
+
+  - id: edgar
+    type: edgar
+    name: SEC EDGAR 8-K
+    weight: 1.30
+    topics: [finance]
+    enabled: true
+
+  - id: hackernews
+    type: hackernews
+    name: Hacker News
+    weight: 0.90
+    topics: [ai, finance]
+    enabled: true

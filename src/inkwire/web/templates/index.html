@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>InkWire 草稿审阅</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230f766e'/></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <h1>InkWire</h1>
+    <p>本地草稿审阅 · 只复制，不发帖 · @{{ handle }}</p>
+  </header>
+  <nav>
+    <a href="/">全部</a>
+    <a href="/?status=pending">待审</a>
+    <a href="/?status=needs_review">需复核</a>
+    <a href="/?status=used">已用</a>
+    <a href="/?status=rejected">已拒绝</a>
+    {% if run_id %}<span class="muted">run {{ run_id }}</span>{% endif %}
+  </nav>
+  {% if not drafts %}
+    <p class="empty">{% if status %}当前筛选下没有草稿。{% else %}还没有草稿。先运行 <code>inkwire run --dry-run</code>。{% endif %}</p>
+  {% endif %}
+  <ul class="cards">
+    {% for d in drafts %}
+      <li class="card status-{{ d.status }}">
+        <div class="meta">
+          <span class="pill">{{ d.status }}</span>
+          <span>{{ d.source_name }}</span>
+          <span>score {{ d.ranking.get("total", "") }}</span>
+        </div>
+        <h2><a href="/drafts/{{ d.id }}">{{ d.source_title }}</a></h2>
+        <p class="en">{{ d.post_en }}</p>
+        <p class="zh">{{ d.post_zh }}</p>
+        <p><a href="{{ d.source_url }}" target="_blank" rel="noreferrer">原文</a></p>
+      </li>
+    {% endfor %}
+  </ul>
+</body>
+</html>
