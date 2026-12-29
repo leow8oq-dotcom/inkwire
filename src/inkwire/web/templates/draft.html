@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>草稿 #{{ draft.id }} · InkWire</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='3' fill='%230f766e'/></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header>
+    <p><a href="/">← 返回列表</a></p>
+    <h1>{{ draft.source_title }}</h1>
+    <p class="muted">{{ draft.source_name }} · {{ draft.status }} · @{{ handle }}</p>
+    <p><a href="{{ draft.source_url }}" target="_blank" rel="noreferrer">{{ draft.source_url }}</a></p>
+  </header>
+
+  {% if not draft.factcheck.get("ok", True) %}
+    <section class="warn">
+      <h2>Fact-check</h2>
+      <ul>{% for d in draft.factcheck.get("details", []) %}<li>{{ d }}</li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+  {% if not draft.guardrail.get("ok", True) %}
+    <section class="warn">
+      <h2>Guardrail</h2>
+      <ul>{% for d in draft.guardrail.get("details", []) %}<li>{{ d }}</li>{% endfor %}</ul>
+    </section>
+  {% endif %}
+
+  <section>
+    <h2>Ranking</h2>
+    <p>total {{ draft.ranking.get("total") }}
+      · source {{ draft.ranking.get("source") }}
+      · recency {{ draft.ranking.get("recency") }}
+      · keyword {{ draft.ranking.get("keyword") }}
+      · hn {{ draft.ranking.get("hn_points") }}</p>
+  </section>
+
+  <form method="post" action="/drafts/{{ draft.id }}/edit" class="edit">
+    <label>English ({{ draft.post_en|length }} / 280)
+      <textarea name="post_en" id="post_en" rows="5">{{ draft.post_en }}</textarea>
+    </label>
+    <button type="button" class="copy" data-target="post_en">Copy English</button>
+    <label>简体中文
+      <textarea name="post_zh" id="post_zh" rows="5">{{ draft.post_zh }}</textarea>
+    </label>
+    <button type="button" class="copy" data-target="post_zh">Copy 中文</button>
+    <button type="submit">保存修改</button>
+  </form>
+
+  <form method="post" action="/drafts/{{ draft.id }}/status" class="status-form">
+    <button name="status" value="used">标为已用</button>
+    <button name="status" value="rejected">拒绝</button>
+    <button name="status" value="pending">恢复待审</button>
+    <button name="status" value="needs_review">需复核</button>
+  </form>
+
+  <section>
+    <h2>Claims</h2>
+    <ul>
+      {% for c in draft.claims %}
+        <li>{{ c.text }} — <a href="{{ c.source_url }}">{{ c.source_url }}</a>
+          {% if c.quote %}<blockquote>{{ c.quote }}</blockquote>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+
+  {% if item %}
+  <section>
+    <h2>Grounding text (local only)</h2>
+    <pre class="source">{{ item.content or item.summary }}</pre>
+  </section>
+  {% endif %}
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

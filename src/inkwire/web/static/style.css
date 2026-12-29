@@ -1,0 +1,79 @@
+:root {
+  --bg: #f6f3ee;
+  --ink: #1c1917;
+  --muted: #78716c;
+  --card: #fff;
+  --line: #e7e5e4;
+  --accent: #0f766e;
+  --warn: #9a3412;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto;
+  max-width: 880px;
+  padding: 24px 16px 64px;
+  font-family: "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+}
+header h1 { margin: 0 0 4px; }
+.muted, .meta { color: var(--muted); font-size: 14px; }
+nav { display: flex; gap: 12px; flex-wrap: wrap; margin: 16px 0 24px; }
+nav a { color: var(--accent); }
+.cards { list-style: none; padding: 0; display: grid; gap: 12px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+}
+.card h2 { font-size: 18px; margin: 8px 0; }
+.card h2 a { color: inherit; text-decoration: none; }
+.pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #ecfdf5;
+  color: var(--accent);
+  font-size: 12px;
+}
+.status-needs_review .pill { background: #ffedd5; color: var(--warn); }
+.status-rejected .pill { background: #f5f5f4; color: var(--muted); }
+.en, .zh, .card h2, .card a, .card p { overflow-wrap: anywhere; word-break: break-word; }
+.card { overflow: hidden; }
+label { display: block; margin-top: 12px; }
+button.copy { display: block; margin: 0 0 8px; }
+textarea {
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+button {
+  margin: 4px 8px 4px 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+}
+.warn {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  padding: 12px;
+  border-radius: 8px;
+}
+.source {
+  white-space: pre-wrap;
+  background: #fff;
+  border: 1px solid var(--line);
+  padding: 12px;
+  max-height: 280px;
+  overflow: auto;
+  font-size: 13px;
+}
+.empty { color: var(--muted); }
